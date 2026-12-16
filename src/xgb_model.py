@@ -1,3 +1,5 @@
+import os 
+import json
 from sklearn.metrics import average_precision_score
 from xgboost import XGBClassifier
 
@@ -18,6 +20,10 @@ def main():
     model = XGBClassifier(n_estimators=300, max_depth=6, learning_rate=0.1,
                           scale_pos_weight=SPW, random_state=0)
     model.fit(X_train, y_train)
+    os.makedirs("models", exist_ok=True)
+    model.save_model("models/xgb.json")
+    with open("models/columns.json", "w") as f:
+        json.dump(list(X_train.columns), f)
     scores = model.predict_proba(X_test)[:, 1]
     print("PR-AUC:", average_precision_score(y_test, scores))
     print("recall at precision >= 0.5:", recall_at_precision(y_test, scores))
