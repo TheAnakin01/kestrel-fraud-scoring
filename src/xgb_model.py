@@ -30,5 +30,13 @@ def main():
         missed = fraud_total - caught
         false_alarms = flagged.sum() - caught
         print(cutoff, "cost:", missed * 10 + false_alarms * 1)
+
+    missed = test[(scores < 0.5) & y_test.to_numpy()]
+    print("missed frauds:", len(missed))
+    print(missed[["type_", "amount", "oldbalanceorg", "hour_of_day"]].head(10))
+
+    print("emptied among missed:", (missed["amount"] == missed["oldbalanceorg"]).sum())
+    print(missed["amount"].describe())
+
 if __name__ == "__main__":
     main()
