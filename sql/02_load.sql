@@ -1,0 +1,1 @@
+\copy transactions (step, type_, amount, nameOrig, oldbalanceOrg, newbalanceOrig, nameDest, oldbalanceDest, newbalanceDest, isFraud, isFlaggedFraud) FROM 'C:/Users/ADMIN/OneDrive/Documents/Kestrel/data/paysim_dataset.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8')
