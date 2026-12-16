@@ -1,13 +1,7 @@
-import os
-
-import pandas as pd
-from sqlalchemy import create_engine
-from sqlalchemy.engine import URL
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
     confusion_matrix,
-    precision_recall_curve,
     precision_score,
     recall_score,
 )
@@ -15,38 +9,17 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
+from common import load_features, make_xy, recall_at_precision
+
 CUTOFFS = [0.5, 0.2, 0.05, 0.01]
 MIN_PRECISION = 0.5
-DROP_COLS = ["id", "is_train", "isfraud"]
-
-
-def load_features():
-    url = URL.create(
-        "postgresql+psycopg",
-        username="postgres",
-        password=os.environ["PGPASSWORD"],
-        host="localhost",
-        port=5432,
-        database="paysim",
-    )
-    return pd.read_sql("SELECT * FROM features", create_engine(url))
-
-
-def make_xy(part):
-    X = pd.get_dummies(part.drop(columns=DROP_COLS), columns=["type_"])
-    y = part["isfraud"]
-    return X, y
-
-
-def recall_at_precision(y_true, scores, min_precision=MIN_PRECISION):
-    precision, recall, _ = precision_recall_curve(y_true, scores)
-    return recall[precision >= min_precision].max()
 
 
 def report(name, y_true, scores):
     print(f"--- {name} ---")
     print("PR-AUC:", average_precision_score(y_true, scores))
-    print(f"recall at precision >= {MIN_PRECISION}:", recall_at_precision(y_true, scores))
+    print(f"recall at precision >= {MIN_PRECISION}:",
+          recall_at_precision(y_true, scores, MIN_PRECISION))
     print("confusion matrix at 0.5:\n", confusion_matrix(y_true, scores >= 0.5))
     for t in CUTOFFS:
         pred_t = scores >= t
