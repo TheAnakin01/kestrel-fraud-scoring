@@ -10,6 +10,11 @@ def main():
     test = df[~df["is_train"]]
     X_train, y_train = make_xy(train)
     X_test, y_test = make_xy(test)
+    rule = (X_test["amount"] == X_test["oldbalanceorg"]) | (X_test["amount"] == 10_000_000)
+    print("RULE PR-AUC:", average_precision_score(y_test, rule.astype(int)))
+    print("RULE recall at precision >= 0.5:", recall_at_precision(y_test, rule.astype(int)))
+    X_train = X_train.drop(columns=["amount", "oldbalanceorg"])
+    X_test = X_test.drop(columns=["amount", "oldbalanceorg"])
 
     SPW = (~y_train).sum() / y_train.sum()            
     model = XGBClassifier(n_estimators=300, max_depth=6, learning_rate=0.1,
@@ -20,5 +25,12 @@ def main():
     print("recall at precision >= 0.5:", recall_at_precision(y_test, scores))
     print(sorted(zip(model.feature_importances_, X_train.columns), reverse=True))
 
+    fraud_total = y_test.sum()
+    for cutoff in [0.9, 0.5, 0.2, 0.05]:
+        flagged = scores >= cutoff
+        caught = (flagged & y_test).sum()
+        missed = fraud_total - caught
+        false_alarms = flagged.sum() - caught
+        print(cutoff, "cost:", missed * 100 + false_alarms * 1)
 if __name__ == "__main__":
     main()
